@@ -1,0 +1,23 @@
+mergeInto(LibraryManager.library, {
+  RequestGeolocationPermission: function (gameObjectNamePtr, methodNamePtr) {
+    const gameObjectName = UTF8ToString(gameObjectNamePtr);
+    const methodName = UTF8ToString(methodNamePtr);
+
+    if (!('geolocation' in navigator)) {
+      SendMessage(gameObjectName, methodName, "UNSUPPORTED");
+      return;
+    }
+
+    // Trigger a quick getCurrentPosition to raise browser prompt
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        SendMessage(gameObjectName, methodName, "GRANTED");
+      },
+      (err) => {
+        const code = (err && err.code) ? err.code.toString() : "ERROR";
+        SendMessage(gameObjectName, methodName, "DENIED:" + code);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  }
+});
